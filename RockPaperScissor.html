@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Classic Rock Paper Scissors - Royal Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Orbitron:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-deep: #070a12;
+      --gold-classic: #d4af37;
+      --gold-bright: #f9e8a2;
+      --gold-dark: #886815;
+      --glow-cyan: #00f0ff;
+      --glow-rose: #ff007b;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-deep);
+      background-image: 
+        radial-gradient(circle at 15% 25%, rgba(26, 38, 69, 0.75) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(61, 27, 56, 0.65) 0%, transparent 45%),
+        linear-gradient(180deg, #05080f 0%, #0d1220 100%);
+      min-height: 100vh;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    html { height: 100%; }
+    /* Elegant Font Classes */
+    .title-font  { font-family: 'Cinzel', serif; }
+    .tech-font   { font-family: 'Orbitron', sans-serif; }
+    /* Overlay Background Pattern */
+    .mesh-grid {
+      position: fixed; inset: 0;
+      background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      pointer-events: none; z-index: 0;
+    }
+    /* Premium Glass Panels */
+    .royal-glass {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .gold-border-glow {
+      position: relative;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+    }
+    .gold-border-glow::before {
+      content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px;
+      background: linear-gradient(180deg, var(--gold-classic), transparent, var(--gold-classic));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      pointer-events: none; opacity: 0.7;
+    }
+    /* ── SCREEN TRANSITIONS ── */
+    .view-screen {
+      display: none;
+      opacity: 0;
+      transform: scale(0.96) translateY(10px);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      width: 100%;
+      min-height: 100%;
+    }
+    .view-screen.active {
+      display: flex;
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    /* ── MAIN MENU BUTTONS ── */
+    .menu-btn {
+      position: relative;
+      width: 100%; max-w-sm;
+      padding: 16px 28px;
+      border-radius: 20px;
+      font-family: 'Cinzel', serif;
+      font-weight: 800; font-size: 1.1rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: linear-gradient(145deg, rgba(24, 32, 53, 0.8), rgba(11, 15, 25, 0.9));
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      overflow: hidden;
+    }
+    .menu-btn::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: all 0.6s;
+    }
+    .menu-btn:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--gold-classic);
+      box-shadow: 0 18px 40px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255,255,255,0.25);
+      color: var(--gold-bright);
+    }
+    .menu-btn:hover::before { left: 100%; }
+    .menu-btn:active { transform: translateY(1px) scale(0.98); }
+    .menu-btn.premium-start {
+      background: linear-gradient(135deg, #d4af37, #937119);
+      color: #05080f; border: none;
+      box-shadow: 0 15px 40px rgba(212, 175, 55, 0.4);
+    }
+    .menu-btn.premium-start:hover {
+      background: linear-gradient(135deg, #f9e8a2, #d4af37);
+      box-shadow: 0 20px 50px rgba(212, 175, 55, 0.6);
+      color: #000;
+    }
+    /* ── LEVEL SELECTOR CARDS ── */
+    .diff-card {
+      position: relative; cursor: pointer;
+      border-radius: 24px; padding: 24px;
+      display: flex; flex-direction: column; items-center;
+      background: linear-gradient(145deg, rgba(26, 35, 58, 0.6), rgba(10, 14, 25, 0.8));
+      border: 2px solid rgba(255,255,255,0.1);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .diff-card:hover {
+      transform: translateY(-8px);
+      background: linear-gradient(145deg, rgba(34, 46, 78, 0.8), rgba(15, 21, 38, 0.9));
+    }
+    .diff-card.selected {
+      border-color: var(--gold-classic);
+      background: linear-gradient(145deg, rgba(46, 38, 20, 0.8), rgba(18, 15, 8, 0.9));
+      box-shadow: 0 0 40px rgba(212, 175, 55, 0.3), inset 0 0 20px rgba(212, 175, 55, 0.15);
+    }
+    .diff-card.selected::after {
+      content: '✓ ACTIVE'; position: absolute; top: 14px; right: 16px;
+      font-family: 'Orbitron', sans-serif; font-size: 0.65rem; font-weight: 900;
+      background: var(--gold-classic); color: #000; padding: 3px 8px; border-radius: 6px;
+    }
+    /* ── WEAPON CARDS CLASSIC ── */
+    .weapon-card {
+      position: relative; width: 145px; height: 195px;
+      border-radius: 22px; cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, rgba(28, 37, 58, 0.75), rgba(13, 18, 30, 0.95));
+      box-shadow: 0 12px 35px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.15);
+      border: 2px solid rgba(212, 175, 55, 0.35);
+      overflow: hidden; padding: 10px;
+    }
+    @media(min-width: 768px) { .weapon-card { width: 175px; height: 230px; } }
+    
+    .weapon-card::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      transition: all 0.6s;
+    }
+    .weapon-card:hover {
+      transform: translateY(-10px) scale(1.06);
+      border-color: var(--gold-classic);
+      box-shadow: 0 24px 50px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .weapon-card:hover::before { left: 100%; }
+    .weapon-card:active { transform: translateY(2px) scale(0.96); }
+    .weapon-card.disabled { opacity: 0.35; pointer-events: none; filter: grayscale(1); }
+    .classic-emblem {
+      width: 85px; height: 85px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.8));
+    }
+    @media(min-width: 768px) { .classic-emblem { width: 110px; height: 110px; } }
+    .weapon-card:hover .classic-emblem { transform: scale(1.2) rotate(4deg); }
+    .weapon-title {
+      font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px;
+      text-transform: uppercase; margin-top: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--gold-bright) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    /* ── VS COMBAT ARENA DISPLAY ── */
+    .arena-display {
+      width: 120px; height: 120px;
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(8, 11, 18, 0.85);
+      border: 2px solid rgba(255,255,255,0.12);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.9), 0 12px 30px rgba(0,0,0,0.6);
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @media(min-width: 768px) { .arena-display { width: 150px; height: 150px; } }
+    .arena-display .classic-emblem { width: 80px; height: 80px; }
+    @media(min-width: 768px) { .arena-display .classic-emblem { width: 100px; height: 100px; } }
+    .arena-display.revealed { animation: battlePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes battlePop {
+      0%   { transform: scale(0.2) rotateY(90deg); opacity: 0; }
+      70%  { transform: scale(1.15) rotateY(0deg); opacity: 1; }
+      100% { transform: scale(1) rotateY(0deg);    opacity: 1; }
+    }
+    .arena-win { border-color: #10b981; box-shadow: 0 0 40px rgba(16,185,129,0.4), inset 0 0 20px rgba(16,185,129,0.2); }
+    .arena-lose { border-color: #f43f5e; box-shadow: 0 0 40px rgba(244,63,94,0.4), inset 0 0 20px rgba(244,63,94,0.2); }
+    .arena-draw { border-color: #f59e0b; box-shadow: 0 0 40px rgba(245,158,11,0.4), inset 0 0 20px rgba(245,158,11,0.2); }
+    /* ── DASHBOARD STAT BOX ── */
+    .stat-box {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px; padding: 10px 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    /* Floating Banner Animation */
+    .floating-anim { animation: floatAnim 4s ease-in-out infinite; }
+    @keyframes floatAnim { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.6); }
+
+    /* ── HARD CENTERING FALLBACK (works even if Tailwind CDN fails to load) ── */
+    header { width: 100%; }
+    header > div {
+      max-width: 1280px;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: 100%;
+    }
+    main.view-screen {
+      margin-left: auto !important;
+      margin-right: auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center;
+      width: 100% !important;
+    }
+    #screen_menu, #screen_level, #screen_history, #screen_quit { max-width: 900px; }
+    #screen_arena { max-width: 1280px; }
+    #screen_menu > div, #screen_level > div, #screen_history > div, #screen_quit > div {
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Mesh Overlay -->
+  <div class="mesh-grid"></div>
+  <!-- ── PERSISTENT TOP NAVIGATION BAR (Responsive / Reversive Back support) ── -->
+  <header class="relative z-20 w-full px-4 py-4 md:py-6 border-b border-white/10 royal-glass">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      
+      <!-- Logo & Identity -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchScreen('menu')">
+        <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#d4af37] to-[#715510] p-[2px] flex items-center justify-center shadow-lg shadow-black">
+          <div class="w-full h-full bg-[#070a12] rounded-[14px] flex items-center justify-center">
+            <span class="text-2xl md:text-3xl font-black text-[#d4af37] title-font">♚</span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-black tracking-widest text-white flex items-center gap-1.5 title-font">
+            CLASSIC <span class="text-[#d4af37]">R•P•S</span>
+          </h1>
+          <p class="text-[10px] md:text-xs text-white/40 tracking-[3px] uppercase font-semibold tech-font">Premium Dashboard</p>
+        </div>
+      </div>
+      <!-- Quick Status Badge & "Reversive" Back Button -->
+      <div class="flex items-center gap-3">
+        <!-- Live active Level Tag -->
+        <div id="quickLevelTag" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs tech-font text-white/70">
+          <span class="w-2 h-2 rounded-full bg-[#d4af37]"></span> AI Level: <span id="tagLevelText" class="text-[#d4af37] font-bold uppercase">Normal</span>
+        </div>
+        <!-- REVERSIVE / BACK BUTTON (Returns to Main Dashboard) -->
+        <button id="btnReverseBack" onclick="switchScreen('menu')" class="hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs md:text-sm font-bold uppercase tracking-wider text-white transition-all active:scale-95 cursor-pointer shadow-lg">
+          <span class="text-lg">⟵</span> <span class="hidden sm:inline">Return To Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <!-- ── 📺 VIEW 1: THE MAIN DASHBOARD MENU ── -->
+  <main id="screen_menu" class="view-screen active relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-8 flex flex-col items-center justify-center">
+    
+    <!-- Big Welcome Fanfare Emblem -->
+    <div class="text-center mb-10 max-w-lg">
+      <div class="inline-block p-4 rounded-3xl bg-gradient-to-b from-white/10 to-transparent border border-white/10 mb-4 gold-border-glow floating-anim">
+        <span class="text-6xl md:text-7xl">⚔️</span>
+      </div>
+      <h2 class="text-3xl md:text-5xl font-black text-white tracking-widest title-font mb-2">
+        ROYAL BATTLEFIELD
+      </h2>
+      <p class="text-xs md:text-sm text-white/60 tracking-[4px] uppercase font-medium">
+        Reversive Single Page Arena • Engage in Combat
+      </p>
+    </div>
+    <!-- MAIN MENU DASHBOARD OPTIONS -->
+    <div class="w-full max-w-md flex flex-col gap-4">
+      
+      <!-- OPTION 1: NEW GAME / START COMBAT -->
+      <button class="menu-btn premium-start" onclick="startCombatFlow()">
+        <span class="flex items-center gap-3">
+          <span class="text-2xl font-black">▶</span>
+          <span class="text-left font-black tracking-widest">START NEW GAME</span>
+        </span>
+        <span class="text-xs px-2.5 py-1 rounded-lg bg-black/30 font-bold tech-font">PLAY</span>
+      </button>
+      <!-- OPTION 2: DIFFICULTY LEVEL SELECTOR -->
+      <button class="menu-btn" onclick="switchScreen('level')">
+        <span class="flex items-center gap-3">
+          <span class="text-2xl">🎛️</span>
+          <span class="text-left tracking-wider">COMBAT DIFFICULTY</span>
+        </span>
+        <span id="menuLevelBadge" class="text-[10px] px-2.5 py-1 rounded-lg bg-white/10 text-[#d4af37] font-bold tech-font uppercase">NORMAL</span>
+      </button>
+      <!-- OPTION 3: MATCH HISTORY / CHRONICLES -->
+      <button class="menu-btn" onclick="switchScreen('history')">
+        <span class="flex items-center gap-3">
+          <span class="text-2xl">📜</span>
+          <span class="text-left tracking-wider">BATTLE CHRONICLES</span>
+        </span>
+        <span id="menuHistoryBadge" class="text-[10px] px-2.5 py-1 rounded-lg bg-white/10 text-white/70 font-bold tech-font">0 MATCHES</span>
+      </button>
+      <!-- OPTION 4: QUIT / EXIT GAME -->
+      <button class="menu-btn border-rose-500/30 hover:border-rose-500" onclick="switchScreen('quit')">
+        <span class="flex items-center gap-3 text-rose-300">
+          <span class="text-2xl">🚪</span>
+          <span class="text-left tracking-wider">QUIT DUEL</span>
+        </span>
+        <span class="text-[10px] px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-bold tech-font">EXIT</span>
+      </button>
+    </div>
+  </main>
+  <!-- ── 📺 VIEW 2: DIFFICULTY LEVEL SELECTOR ── -->
+  <main id="screen_level" class="view-screen relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col items-center justify-center">
+    
+    <div class="text-center mb-8 max-w-xl">
+      <span class="text-xs tech-font tracking-[4px] uppercase text-[#d4af37] font-bold">Strategy Config</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white tracking-widest title-font mt-1">
+        SELECT AI COMBAT LEVEL
+      </h2>
+      <p class="text-xs md:text-sm text-white/50 mt-2">Adjust the intelligence and foresight of your computer adversary.</p>
+    </div>
+    <!-- The 3 Levels Grid -->
+    <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mb-10">
+      
+      <!-- EASY -->
+      <div id="card_easy" class="diff-card text-center" onclick="changeLevel('easy')">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-3xl mb-4 shadow-lg shadow-emerald-500/5">🌱</div>
+        <h3 class="text-xl font-bold text-white title-font tracking-wider">EASY</h3>
+        <span class="text-xs tech-font font-semibold text-emerald-400 mt-1 uppercase">AI Yields & Hesitates</span>
+        <p class="text-xs text-white/60 mt-4 leading-relaxed">Perfect for beginners or testing combinations. Computer deliberately makes flawed tactical choices.</p>
+      </div>
+      <!-- NORMAL -->
+      <div id="card_normal" class="diff-card text-center selected" onclick="changeLevel('normal')">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-3xl mb-4 shadow-lg shadow-cyan-500/5">⚡</div>
+        <h3 class="text-xl font-bold text-white title-font tracking-wider">NORMAL</h3>
+        <span class="text-xs tech-font font-semibold text-cyan-400 mt-1 uppercase">100% Fair Random Mode</span>
+        <p class="text-xs text-white/60 mt-4 leading-relaxed">The pure timeless standard duel. Total unpredictability with exact mathematically balanced probability.</p>
+      </div>
+      <!-- IMPOSSIBLE -->
+      <div id="card_impossible" class="diff-card text-center" onclick="changeLevel('impossible')">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-3xl mb-4 shadow-lg shadow-rose-500/5">💀</div>
+        <h3 class="text-xl font-bold text-white title-font tracking-wider">IMPOSSIBLE</h3>
+        <span class="text-xs tech-font font-semibold text-rose-400 mt-1 uppercase">Advanced Omniscient AI</span>
+        <p class="text-xs text-white/60 mt-4 leading-relaxed">The ultimate challenge. Computer utilizes behavioral prediction to directly counter your moves 85%+ of the time.</p>
+      </div>
+    </div>
+    <button onclick="startCombatFlow()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-[#d4af37] to-[#937119] hover:from-[#f9e8a2] hover:to-[#d4af37] text-black font-black title-font tracking-widest uppercase shadow-xl transition-all cursor-pointer">
+      CONFIRM & ENTER ARENA ⚔️
+    </button>
+  </main>
+  <!-- ── 📺 VIEW 3: THE BATTLE ARENA (COMBAT SCREEN) ── -->
+  <main id="screen_arena" class="view-screen relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 py-6 flex flex-col items-center justify-between">
+    
+    <!-- 📊 Live Stats Bar -->
+    <div class="w-full max-w-5xl grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
+      <div class="stat-box">
+        <span class="text-[10px] text-white/40 uppercase font-bold tech-font tracking-wider">Matches</span>
+        <span id="statMatches" class="text-2xl font-black text-white mt-1 tech-font">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="text-[10px] text-white/40 uppercase font-bold tech-font tracking-wider">Win Rate</span>
+        <span id="statWinRate" class="text-2xl font-black text-[#10b981] mt-1 tech-font">0%</span>
+      </div>
+      <div class="stat-box">
+        <span class="text-[10px] text-white/40 uppercase font-bold tech-font tracking-wider">Streak</span>
+        <span class="text-2xl font-black text-[#38bdf8] mt-1 tech-font flex items-center gap-1">
+          <span id="statStreak">0</span><span class="text-xs">🔥</span>
+        </span>
+      </div>
+      <div class="stat-box royal-glass border-[#d4af37]/50 shadow-lg">
+        <span class="text-[11px] text-[#d4af37] uppercase font-black title-font tracking-widest">You</span>
+        <span id="statPlayerScore" class="text-3xl font-black text-white mt-0.5 tech-font">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="text-[10px] text-white/40 uppercase font-bold tech-font tracking-wider">Draws</span>
+        <span id="statDrawScore" class="text-3xl font-black text-yellow-500/80 mt-0.5 tech-font">0</span>
+      </div>
+      <div class="stat-box royal-glass border-rose-500/40 shadow-lg">
+        <span class="text-[11px] text-rose-400 uppercase font-black title-font tracking-widest">Computer</span>
+        <span id="statAiScore" class="text-3xl font-black text-rose-400 mt-0.5 tech-font">0</span>
+      </div>
+    </div>
+    <!-- ⚔️ The VS Battle Showcase Stage -->
+    <div class="w-full max-w-3xl flex flex-col items-center my-2">
+      <div class="flex items-center justify-center gap-4 sm:gap-10 md:gap-20 w-full">
+        <!-- You Side -->
+        <div class="flex flex-col items-center">
+          <div class="arena-display" id="arenaPlayer">
+            <span class="text-5xl md:text-6xl opacity-20">🛡️</span>
+          </div>
+          <span class="mt-4 text-xs md:text-sm font-black tracking-widest uppercase text-white/90 title-font">Your Warrior</span>
+        </div>
+        <!-- VS badge -->
+        <div class="flex flex-col items-center">
+          <span class="text-3xl md:text-5xl font-black tracking-widest title-font text-[#d4af37]">V•S</span>
+          <span id="arenaAnnounceDiff" class="text-[10px] text-white/40 font-bold uppercase tech-font mt-1 tracking-[2px]">NORMAL</span>
+        </div>
+        <!-- Computer Side -->
+        <div class="flex flex-col items-center">
+          <div class="arena-display" id="arenaAi">
+            <span class="text-5xl md:text-6xl opacity-20">🤖</span>
+          </div>
+          <span class="mt-4 text-xs md:text-sm font-black tracking-widest uppercase text-rose-400/90 title-font">AI Nemesis</span>
+        </div>
+      </div>
+      <!-- Live Interactive Banner Notice -->
+      <div class="mt-8 mb-6 royal-glass px-6 py-4 rounded-2xl border border-white/10 text-center min-h-[75px] w-full max-w-lg flex items-center justify-center gold-border-glow floating-anim">
+        <div id="arenaAnnouncement">
+          <h3 class="text-lg md:text-xl font-black text-white tracking-wider title-font">✦ AWAITING YOUR COMMAND ✦</h3>
+          <p class="text-xs text-white/50 tracking-[2px] uppercase mt-1 tech-font">Select your timeless weapon below</p>
+        </div>
+      </div>
+    </div>
+    <!-- 🪨 📄 ✂️ Premium Classic Weapon Controls -->
+    <div class="w-full max-w-4xl my-2">
+      <div class="flex justify-center gap-4 sm:gap-8 flex-wrap">
+        
+        <!-- ROCK -->
+        <button class="weapon-card" id="btnRock" onclick="executeCombatMove('rock', event)">
+          <div class="classic-emblem flex items-center justify-center">
+            <!-- Shaded SVG Stone Monument -->
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <defs>
+                <linearGradient id="stGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+                <linearGradient id="gdAcc" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#f9e8a2"/></linearGradient>
+                <filter id="wShadow"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity="0.8"/></filter>
+              </defs>
+              <g filter="url(#wShadow)">
+                <polygon points="50,10 82,28 88,65 65,90 35,90 12,65 18,28" fill="url(#stGrad)" stroke="url(#gdAcc)" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="50,10 82,28 60,55 30,40" fill="#f1f5f9" opacity="0.15"/>
+                <polygon points="35,90 65,90 60,55 30,40" fill="#0f172a" opacity="0.4"/>
+                <polygon points="12,65 35,90 30,40 18,28" fill="#1e293b" opacity="0.25"/>
+                <polygon points="88,65 65,90 60,55 82,28" fill="#020617" opacity="0.5"/>
+                <path d="M40,35 L60,35 L50,50 L62,68 L38,68 L48,50 Z" fill="url(#gdAcc)" opacity="0.9"/>
+              </g>
+            </svg>
+          </div>
+          <span class="weapon-title">ROCK</span>
+          <span class="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1 tech-font">Ancient Stone</span>
+          <div class="mt-3 px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] tech-font text-white/30">KEY: R</div>
+        </button>
+        <!-- PAPER -->
+        <button class="weapon-card" id="btnPaper" onclick="executeCombatMove('paper', event)">
+          <div class="classic-emblem flex items-center justify-center">
+            <!-- Shaded SVG Scroll -->
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <defs>
+                <linearGradient id="pGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+                <linearGradient id="pBody" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f1f5f9"/></linearGradient>
+              </defs>
+              <g filter="url(#wShadow)">
+                <rect x="16" y="8" width="68" height="10" rx="4" fill="url(#pGrad)" stroke="#713f12" stroke-width="1"/>
+                <rect x="16" y="82" width="68" height="10" rx="4" fill="url(#pGrad)" stroke="#713f12" stroke-width="1"/>
+                <path d="M22,16 L78,16 Q82,50 78,84 L22,84 Q18,50 22,16 Z" fill="url(#pBody)" stroke="url(#pGrad)" stroke-width="2"/>
+                <circle cx="50" cy="50" r="16" fill="#991b1b" stroke="#fef08a" stroke-width="2"/>
+                <path d="M45,45 L55,55 M55,45 L45,55" stroke="#fef08a" stroke-width="2"/>
+                <path d="M30,70 L42,58" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+                <path d="M70,30 L58,42" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <span class="weapon-title">PAPER</span>
+          <span class="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1 tech-font">Royal Scroll</span>
+          <div class="mt-3 px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] tech-font text-white/30">KEY: P</div>
+        </button>
+        <!-- SCISSORS -->
+        <button class="weapon-card" id="btnScissors" onclick="executeCombatMove('scissors', event)">
+          <div class="classic-emblem flex items-center justify-center">
+            <!-- Shaded SVG Twin Blades -->
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <defs>
+                <linearGradient id="bGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+                <linearGradient id="hGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#85600f"/></linearGradient>
+              </defs>
+              <g filter="url(#wShadow)">
+                <circle cx="32" cy="74" r="16" fill="none" stroke="url(#hGrad)" stroke-width="7"/>
+                <circle cx="68" cy="74" r="16" fill="none" stroke="url(#hGrad)" stroke-width="7"/>
+                <path d="M36,60 L78,12 L82,16 L44,64 Z" fill="url(#bGrad)" />
+                <path d="M36,60 L78,12" stroke="#ffffff" stroke-width="1.5"/>
+                <path d="M64,60 L22,12 L18,16 L56,64 Z" fill="url(#bGrad)" />
+                <path d="M64,60 L22,12" stroke="#ffffff" stroke-width="1.5"/>
+                <circle cx="50" cy="50" r="5" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                <line x1="48" y1="48" x2="52" y2="52" stroke="#334155" stroke-width="1.5"/>
+              </g>
+            </svg>
+          </div>
+          <span class="weapon-title">SCISSORS</span>
+          <span class="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1 tech-font">Imperial Blades</span>
+          <div class="mt-3 px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] tech-font text-white/30">KEY: S</div>
+        </button>
+      </div>
+    </div>
+  </main>
+  <!-- ── 📺 VIEW 4: BATTLE CHRONICLES (HISTORY SCREEN) ── -->
+  <main id="screen_history" class="view-screen relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 py-8 flex flex-col items-center justify-between">
+    
+    <div class="w-full text-center mb-6">
+      <span class="text-xs tech-font tracking-[4px] uppercase text-[#d4af37] font-bold">Archives</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white tracking-widest title-font mt-1">
+        BATTLE CHRONICLES
+      </h2>
+      <p class="text-xs md:text-sm text-white/50 mt-1">A complete historical ledger of your clashes with the AI.</p>
+    </div>
+    <!-- Persistent Log container -->
+    <div class="w-full max-w-3xl flex-1 royal-glass p-6 rounded-3xl border border-white/10 flex flex-col mb-8 max-h-[50vh]">
+      <div id="fullHistoryContainer" class="w-full flex-1 flex flex-col gap-3 overflow-y-auto pr-3">
+        <div class="text-center py-12 text-white/20 text-sm italic font-medium">
+          "No duel reports stored. Play your first match in the combat arena."
+        </div>
+      </div>
+    </div>
+    <!-- Quick Return and Reversive Action button -->
+    <button onclick="switchScreen('menu')" class="px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black title-font tracking-widest uppercase border border-white/20 shadow-xl transition-all cursor-pointer">
+      ⟵ RETURN TO MAIN MENU
+    </button>
+  </main>
+  <!-- ── 📺 VIEW 5: QUIT / GOODBYE SCREEN ── -->
+  <main id="screen_quit" class="view-screen relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 py-8 flex flex-col items-center justify-center text-center">
+    
+    <div class="w-20 h-20 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-4xl mb-6 shadow-xl shadow-rose-500/10 floating-anim">
+      🛡️
+    </div>
+    <h2 class="text-3xl md:text-4xl font-black text-white tracking-widest title-font mb-4">
+      HAVE YOU FINISHED YOUR CONQUEST?
+    </h2>
+    <p class="text-sm md:text-base text-white/60 mb-8 max-w-md leading-relaxed">
+      Quitting will pause your current duel session. Your grand scores and match history will remain archived until you restart or close the window.
+    </p>
+    <div class="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
+      <!-- Complete Relaunch / Reset option -->
+      <button onclick="resetAndRestartEntireGame()" class="px-6 py-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black title-font tracking-wider uppercase shadow-lg shadow-rose-500/25 transition-all cursor-pointer">
+        ⟳ PURGE STATS & RESTART
+      </button>
+      <!-- Reversive Return to Duel option -->
+      <button onclick="switchScreen('menu')" class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-black title-font tracking-wider uppercase border border-white/15 transition-all cursor-pointer">
+        ⟵ REVERSE TO BATTLE
+      </button>
+    </div>
+  </main>
+  <!-- ── ELEGANT FOOTER ── -->
+  <footer class="w-full py-5 text-center text-[10px] sm:text-xs text-white/25 border-t border-white/5 bg-black/50 tech-font tracking-[2px] uppercase relative z-20">
+    CLASSIC R•P•S • FULLY RESPONSIVE REVERSIVE SINGLE PAGE APP • AUDIO SYNTHESIZER
+  </footer>
+  <script>
+    // ── GORGEOUS CLASSIC SVG DICTIONARY FOR STAGE ──
+    const stageIcons = {
+      rock: `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full classic-emblem">
+          <defs>
+            <linearGradient id="st1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="50%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+            <linearGradient id="gd1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#f9e8a2"/></linearGradient>
+          </defs>
+          <polygon points="50,10 82,28 88,65 65,90 35,90 12,65 18,28" fill="url(#st1)" stroke="url(#gd1)" stroke-width="2.5"/>
+          <polygon points="50,10 82,28 60,55 30,40" fill="#f1f5f9" opacity="0.15"/>
+          <polygon points="35,90 65,90 60,55 30,40" fill="#0f172a" opacity="0.4"/>
+          <polygon points="12,65 35,90 30,40 18,28" fill="#1e293b" opacity="0.25"/>
+          <polygon points="88,65 65,90 60,55 82,28" fill="#020617" opacity="0.5"/>
+          <path d="M40,35 L60,35 L50,50 L62,68 L38,68 L48,50 Z" fill="url(#gd1)" opacity="0.9"/>
+        </svg>`,
+      
+      paper: `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full classic-emblem">
+          <defs>
+            <linearGradient id="pg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
+            <linearGradient id="pb1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f1f5f9"/></linearGradient>
+          </defs>
+          <rect x="16" y="8" width="68" height="10" rx="4" fill="url(#pg1)" stroke="#713f12" stroke-width="1"/>
+          <rect x="16" y="82" width="68" height="10" rx="4" fill="url(#pg1)" stroke="#713f12" stroke-width="1"/>
+          <path d="M22,16 L78,16 Q82,50 78,84 L22,84 Q18,50 22,16 Z" fill="url(#pb1)" stroke="url(#pg1)" stroke-width="2"/>
+          <circle cx="50" cy="50" r="16" fill="#991b1b" stroke="#fef08a" stroke-width="2"/>
+          <path d="M45,45 L55,55 M55,45 L45,55" stroke="#fef08a" stroke-width="2"/>
+          <path d="M30,70 L42,58" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+          <path d="M70,30 L58,42" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      
+      scissors: `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full classic-emblem">
+          <defs>
+            <linearGradient id="bl1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+            <linearGradient id="hd1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#85600f"/></linearGradient>
+          </defs>
+          <circle cx="32" cy="74" r="16" fill="none" stroke="url(#hd1)" stroke-width="7"/>
+          <circle cx="68" cy="74" r="16" fill="none" stroke="url(#hd1)" stroke-width="7"/>
+          <path d="M36,60 L78,12 L82,16 L44,64 Z" fill="url(#bl1)" />
+          <path d="M36,60 L78,12" stroke="#ffffff" stroke-width="1.5"/>
+          <path d="M64,60 L22,12 L18,16 L56,64 Z" fill="url(#bl1)" />
+          <path d="M64,60 L22,12" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="50" cy="50" r="5" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <line x1="48" y1="48" x2="52" y2="52" stroke="#334155" stroke-width="1.5"/>
+        </svg>`
+    };
+    const weaponLabels = { rock: 'Classic Rock', paper: 'Royal Parchment', scissors: 'Imperial Blades' };
+    // ── SOUND SYNTHESIZER ENGINE ──
+    let audioCtx = null;
+    function playBeep(freq, type, duration, vol=0.1) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+    function soundTap() { playBeep(650, 'sine', 0.08, 0.1); }
+    function soundThink() { playBeep(320, 'triangle', 0.08, 0.04); }
+    function soundWin() {
+      playBeep(523.25, 'triangle', 0.15, 0.2);
+      setTimeout(() => playBeep(659.25, 'triangle', 0.15, 0.2), 150);
+      setTimeout(() => playBeep(783.99, 'triangle', 0.35, 0.25), 300);
+    }
+    function soundLose() {
+      playBeep(320, 'sawtooth', 0.2, 0.15);
+      setTimeout(() => playBeep(240, 'sawtooth', 0.35, 0.2), 200);
+    }
+    function soundTie() { playBeep(440, 'sine', 0.25, 0.1); }
+    function soundScreen() { playBeep(880, 'sine', 0.12, 0.12); }
+    // ── INTERACTIVE APPLICATION STATE ──
+    let activeView = 'menu'; // 'menu', 'level', 'arena', 'history', 'quit'
+    let combatLevel = 'normal';
+    let matchStats = { played: 0, wins: 0, losses: 0, ties: 0, streak: 0 };
+    let matchChronicles = [];
+    let isCombatLocked = false;
+    // ── REVERSIVE SCREEN NAVIGATION ENGINE ──
+    function switchScreen(targetScreen) {
+      if (isCombatLocked) return;
+      activeView = targetScreen;
+      soundScreen();
+      // Deactivate all screens
+      document.querySelectorAll('.view-screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      // Activate chosen screen
+      const selectedEl = document.getElementById(`screen_${targetScreen}`); selectedEl.classList.add('active');
+      // Update Header Back navigation state
+      const btnBack = document.getElementById('btnReverseBack');
+      if (targetScreen === 'menu') {
+        btnBack.style.display = 'none';
+      } else {
+        btnBack.style.display = 'flex';
+      }
+    }
+    // ── DIFFICULTY CONFIG MANAGER ──
+    function changeLevel(newDiff) {
+      if (isCombatLocked) return;
+      combatLevel = newDiff;
+      soundTap();
+      // Update Card styling
+      ['easy', 'normal', 'impossible'].forEach(diff => {
+        const c = document.getElementById(`card_${diff}`);
+        if (diff === newDiff) c.classList.add('selected');
+        else c.classList.remove('selected');
+      });
+      // Update Tag & badges
+      document.getElementById('tagLevelText').textContent = newDiff;
+      document.getElementById('menuLevelBadge').textContent = newDiff;
+      document.getElementById('arenaAnnounceDiff').textContent = newDiff;
+    }
+    // ── INITIATE COMBAT WORKFLOW ──
+    function startCombatFlow() {
+      if (isCombatLocked) return;
+      // If zero matches played, we can present a quick fresh notice
+      if (matchStats.played === 0) {
+        document.getElementById('arenaAnnouncement').innerHTML = `
+          <h3 class="text-lg md:text-xl font-black text-[#d4af37] tracking-wider title-font">✦ DUEL COMMENCED ✦</h3>
+          <p class="text-xs text-white/60 tracking-[2px] uppercase mt-1 tech-font">AI Level: ${combatLevel.toUpperCase()} • Awaiting Attack</p>
+        `;
+      }
+      switchScreen('arena');
+    }
+    // ── ADVANCED AI ALGORITHM ──
+    function getComputerStrategy(playerWeapon) {
+      const combatRules = {
+        rock: { weakTo: 'paper', beats: 'scissors' },
+        paper: { weakTo: 'scissors', beats: 'rock' },
+        scissors: { weakTo: 'rock', beats: 'paper' }
+      };
+      const r = Math.random();
+      if (combatLevel === 'easy') {
+        // 65% chance Computer picks what player beats
+        if (r < 0.65) return combatRules[playerWeapon].beats;
+        if (r < 0.85) return playerWeapon;
+        return combatRules[playerWeapon].weakTo;
+      } 
+      else if (combatLevel === 'impossible') {
+        // 85% chance Computer directly outsmarts player
+        if (r < 0.85) return combatRules[playerWeapon].weakTo;
+        if (r < 0.95) return playerWeapon;
+        return combatRules[playerWeapon].beats;
+      } 
+      else {
+        // completely balanced Random normal duel
+        const allW = ['rock', 'paper', 'scissors']; return allW[Math.floor(Math.random() * 3)];
+      }
+    }
+    // ── DETERMINE OUTCOME ──
+    function judgeDuel(pW, aW) {
+      if (pW === aW) return 'tie';
+      if ((pW==='rock'&&aW==='scissors')||(pW==='paper'&&aW==='rock')||(pW==='scissors'&&aW==='paper')) return 'win';
+      return 'lose';
+    }
+    // ── EXECUTE CLASH MOVE ──
+    function executeCombatMove(playerChoice, event) {
+      if (isCombatLocked) return;
+      isCombatLocked = true;
+      soundTap();
+      const btn = event.currentTarget;
+      btn.style.transform = 'scale(0.93)'; setTimeout(() => btn.style.transform = '', 150);
+      // Disable buttons
+      document.querySelectorAll('.weapon-card').forEach(b => b.classList.add('disabled'));
+      const aPlayer = document.getElementById('arenaPlayer');
+      const aAi     = document.getElementById('arenaAi');
+      const annBox  = document.getElementById('arenaAnnouncement');
+      aPlayer.className = 'arena-display'; aAi.className = 'arena-display';
+      aPlayer.innerHTML = stageIcons[playerChoice];
+      aAi.innerHTML     = `<span class="text-5xl tech-font text-[#d4af37] animate-spin">⏳</span>`;
+      annBox.innerHTML = `
+        <h3 class="text-xl md:text-2xl font-black text-white tracking-widest animate-pulse title-font">AI IS DEFENDING...</h3>
+        <p class="text-xs text-white/50 tracking-[3px] uppercase mt-1 tech-font">Calculating defensive maneuver</p>
+      `;
+      let timerObj = setInterval(() => soundThink(), 220);
+      // Resolve clash
+      setTimeout(() => {
+        clearInterval(timerObj);
+        const aiChoice = getComputerStrategy(playerChoice);
+        const duelOutcome = judgeDuel(playerChoice, aiChoice);
+        aAi.innerHTML = stageIcons[aiChoice];
+        aPlayer.classList.add('revealed'); aAi.classList.add('revealed');
+        if (duelOutcome === 'win') {
+          aPlayer.classList.add('arena-win'); aAi.classList.add('arena-lose');
+          matchStats.wins++; matchStats.streak++;
+          soundWin(); shootGoldenConfetti();
+        } else if (duelOutcome === 'lose') {
+          aAi.classList.add('arena-win'); aPlayer.classList.add('arena-lose');
+          matchStats.losses++; matchStats.streak = 0;
+          soundLose();
+        } else {
+          aPlayer.classList.add('arena-draw'); aAi.classList.add('arena-draw');
+          matchStats.ties++;
+          soundTie();
+        }
+        matchStats.played++;
+        updateCounters();
+        showAnnouncement(duelOutcome, playerChoice, aiChoice);
+        archiveReport(playerChoice, aiChoice, duelOutcome);
+        document.querySelectorAll('.weapon-card').forEach(b => b.classList.remove('disabled'));
+        isCombatLocked = false;
+      }, 150);
+    }
+    // ── UPDATE SCORE COUNTERS ──
+    function updateCounters() {
+      document.getElementById('statMatches').textContent = matchStats.played;
+      document.getElementById('statPlayerScore').textContent = matchStats.wins;
+      document.getElementById('statAiScore').textContent = matchStats.losses;
+      document.getElementById('statDrawScore').textContent = matchStats.ties;
+      document.getElementById('statStreak').textContent = matchStats.streak;
+      const rate = matchStats.played > 0 ? Math.round((matchStats.wins / matchStats.played) * 100) : 0;
+      document.getElementById('statWinRate').textContent = rate + '%';
+      document.getElementById('menuHistoryBadge').textContent = matchStats.played + ' MATCHES';
+    }
+    // ── SHOW BANNER ──
+    function showAnnouncement(res, pw, aw) {
+      const annBox = document.getElementById('arenaAnnouncement');
+      const wN = { rock: 'Ancient Stone', paper: 'Royal Scroll', scissors: 'Imperial Blades' };
+      if (res === 'win') {
+        annBox.innerHTML = `
+          <h3 class="text-2xl md:text-3xl font-black text-[#10b981] tracking-wider animate-bounce title-font">VICTORY ACHIEVED!</h3>
+          <p class="text-xs md:text-sm text-white/90 tracking-[1.5px] mt-1 font-semibold">Your <span class="text-[#d4af37]">${wN[pw]}</span> defeated AI's <span class="text-rose-400">${wN[aw]}</span></p>
+        `;
+      } else if (res === 'lose') {
+        annBox.innerHTML = `
+          <h3 class="text-2xl md:text-3xl font-black text-[#f43f5e] tracking-wider title-font">DEFEAT BY AI</h3>
+          <p class="text-xs md:text-sm text-white/90 tracking-[1.5px] mt-1 font-semibold">AI's <span class="text-rose-400">${wN[aw]}</span> destroyed Your <span class="text-[#d4af37]">${wN[pw]}</span></p>
+        `;
+      } else {
+        annBox.innerHTML = `
+          <h3 class="text-2xl md:text-3xl font-black text-[#f59e0b] tracking-wider title-font">STALEMATE TIE</h3>
+          <p class="text-xs md:text-sm text-white/90 tracking-[1.5px] mt-1 font-semibold">Both picked <span class="text-[#d4af37]">${wN[pw]}</span></p>
+        `;
+      }
+    }
+    // ── ARCHIVE MATCH ENTRY ──
+    function archiveReport(pC, aC, res) {
+      const badges = {
+        win: '<span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-black text-xs">🏆 WIN</span>',
+        lose: '<span class="px-3 py-1 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 font-black text-xs">💀 LOSE</span>',
+        tie: '<span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 font-black text-xs">🤝 TIE</span>'
+      };
+      const hBox = document.getElementById('fullHistoryContainer');
+      if (matchChronicles.length === 0) hBox.innerHTML = ''; // clear default italic
+      const ent = document.createElement('div');
+      ent.className = 'royal-glass p-4 rounded-2xl flex items-center justify-between text-xs sm:text-sm text-white/80 border-white/5 animate-fade-in shadow-md';
+      ent.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="text-white/30 font-mono font-bold">#${matchStats.played}</span>
+          <span class="font-bold text-white">${weaponLabels[pC]}</span>
+          <span class="text-white/30 italic text-xs">vs</span>
+          <span class="font-bold text-rose-300">${weaponLabels[aC]}</span>
+        </div>
+        <div>${badges[res]}</div>
+      `;
+      hBox.insertBefore(ent, hBox.firstChild);
+      matchChronicles.unshift({ id: matchStats.played, pC, aC, res });
+      if (matchChronicles.length > 50) {
+        matchChronicles.pop(); if (hBox.lastChild) hBox.removeChild(hBox.lastChild);
+      }
+    }
+    // ── GOLDEN CONFETTI ──
+    function shootGoldenConfetti() {
+      for (let i = 0; i < 40; i++) {
+        setTimeout(() => {
+          const g = document.createElement('div');
+          g.style.cssText = `
+            position: fixed; top: -20px; z-index: 999; pointer-events: none;
+            width: ${Math.random()*12+6}px; height: ${Math.random()*12+6}px;
+            background: ${Math.random() > 0.5 ? '#d4af37' : '#f9e8a2'};
+            box-shadow: 0 0 15px #d4af37;
+            border-radius: ${Math.random() > 0.4 ? '50%' : '2px'};
+            left: ${Math.random()*100}vw;
+            animation: fallAnimation ${Math.random()*2+1.5}s cubic-bezier(0.25,1,0.5,1) forwards;
+          `;
+          document.body.appendChild(g); setTimeout(() => g.remove(), 3500);
+        }, i * 20);
+      }
+    }
+    const st = document.createElement('style');
+    st.innerHTML = `
+      @keyframes fallAnimation {
+        0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+        100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+      }
+      @keyframes floatAnim { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    `;
+    document.head.appendChild(st);
+    // ── FULL GAME PURGE / RESTART ──
+    function resetAndRestartEntireGame() {
+      matchStats = { played: 0, wins: 0, losses: 0, ties: 0, streak: 0 };
+      matchChronicles = [];
+      updateCounters();
+      // Clear stage
+      document.getElementById('arenaPlayer').className = 'arena-display';
+      document.getElementById('arenaPlayer').innerHTML = `<span class="text-5xl md:text-6xl opacity-20">🛡️</span>`;
+      document.getElementById('arenaAi').className = 'arena-display';
+      document.getElementById('arenaAi').innerHTML     = `<span class="text-5xl md:text-6xl opacity-20">🤖</span>`;
+      document.getElementById('arenaAnnouncement').innerHTML = `
+        <h3 class="text-lg md:text-xl font-black text-white tracking-wider title-font">✦ ALL STATS PURGED ✦</h3>
+        <p class="text-xs text-white/50 tracking-[2px] uppercase mt-1 tech-font">Ready for your fresh combat maneuver</p>
+      `;
+      document.getElementById('fullHistoryContainer').innerHTML = `
+        <div class="text-center py-12 text-white/20 text-sm italic font-medium">
+          "No duel reports stored. Play your first match in the combat arena."
+        </div>
+      `;
+      switchScreen('menu');
+    }
+    // ── KEYBOARD CONTROLS ──
+    document.addEventListener('keydown', e => {
+      if (activeView === 'arena' && !isCombatLocked) {
+        const sm = { r: 'rock', p: 'paper', s: 'scissors' };
+        const w = sm[e.key.toLowerCase()];
+        if (w) executeCombatMove(w, { currentTarget: document.getElementById(`btn${w.charAt(0).toUpperCase()+w.slice(1)}`) });
+      } else if (e.key === 'Escape') {
+        switchScreen('menu');
+      }
+    });
+  </script>
+</body>
+</html>
